@@ -15,6 +15,11 @@ Needs Build 42.22 or later (tested on 42.23), single player.
 Helicopter model and rotor sound: Xainner, used from Xainner's own mods, not copied here. Raven Creek for Build 42: BuchoJefe (optional map, not
 copied here). Idea: the Build 41 PZ Tycoon Challenge. Project Zomboid belongs to The Indie Stone; this mod is not official.
 
+## License
+[MIT](LICENSE) for this mod's own code, texts and tools. It does not cover other people's work: Project Zomboid's art and map belong to The Indie Stone,
+and the helicopter in the pictures to Xainner. That concerns `art\`, `poster.png` and `challenge.png`: ask their owners before reusing those.
+Mods must also follow The Indie Stone's [modding policy](https://projectzomboid.com/blog/modding-policy/), which doesn't allow selling them.
+
 ## How it plays
 1. Enable the mod in the main menu, then New game > Challenges > **Project Capitalism**. (In Sandbox and the other modes: choose the
    starting place **Project Capitalism: rappel onto the mall**.) You slide down a rope onto the helipad
