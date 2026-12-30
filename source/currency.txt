@@ -1,0 +1,78 @@
+# What the helicopter pays, in dollars. One line per item: <item> <price> [how] # note
+#   how: uses  = price for one use (cigarettes in a pack)
+#        full  = price for a full item, less when partly used (toilet paper, make-up)
+#        stock = price of a share when you own none of the company's places (see PCap.stockFactor)
+#        drink = price for a full bottle; it must still hold alcohol, less when partly drunk
+# Prices marked "original" come from the original challenge's picture, "user" from Jean-Gabriel, "mine" are proposals.
+
+# original
+CigaretteSingle      2
+CigaretteRolled      2          # mine: same as a bought cigarette
+CigarettePack        2    uses
+CigaretteCarton      400        # 10 packs of 20, same price per cigarette
+Money                5
+MoneyBundle          500        # 100 x Money
+ToiletPaper          10   full
+Wallet               15
+Wallet_Female        15
+Wallet_Male          15
+Wallet_Hide          15
+Doll                 20
+ToyBear              25
+Lipstick             25   full
+Hairgel              30   full
+MakeupEyeshadow      40   full
+MakeupFoundation     50   full
+Cologne              100
+Perfume              120
+Locket               150
+CreditCard           200
+CreditCard_Stolen    200
+JacquesBeaver        250
+FreddyFox            250
+PancakeHedgehog      250
+MoleyMole            250
+FluffyfootBunny      250
+FurbertSquirrel      250
+BorisBadger          250        # mine: not in the picture, but the same series of toys
+Spiffo               300
+SpiffoBig            500
+
+# user
+Toothbrush           1
+Toothpaste           1
+BeerBottle           5    drink
+BeerCan              5    drink
+BeerImported         5    drink
+BeerPack             30         # 6 bottles
+BeerCanPack          30         # 6 cans
+Cider                5    drink # mine: as beer
+Wine                 20   drink
+Wine2                20   drink
+WineOpen             20   drink
+Wine2Open            20   drink
+WineAged             20   drink
+WineScrewtop         20   drink
+WineBox              20   drink
+WineWhite_Boxed      120        # box of 6 bottles
+WineRed_Boxed        120
+Champagne            20   drink
+Port                 20   drink # mine: fortified wines as wine
+Sherry               20   drink
+Vermouth             20   drink
+Brandy               50   drink
+CoffeeLiquer         50   drink
+Curacao              50   drink
+Gin                  50   drink
+Rum                  50   drink
+Scotch               50   drink
+Tequila              50   drink
+Vodka                50   drink
+Whiskey              50   drink
+
+# user: worth something, more when you own the company's places. The amount is mine: as a credit card.
+StockCertificate     200  stock
+
+# user: worth something, 10 silver = 1 gold. The amounts are mine. Jewellery itself is worth nothing.
+SilverCoin           5
+GoldCoin             50

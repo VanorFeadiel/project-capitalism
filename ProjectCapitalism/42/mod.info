@@ -1,0 +1,7 @@
+name=Project Capitalism: can't let the commie zomboids stop profiteering
+id=ProjectCapitalism
+description=Buy Knox County, one block at a time. You rappel from a helicopter onto the roof of the dark Grand Ohio Mall in Louisville with a flashlight, a spare battery and the key, and it is the only place you may loot. Call the helicopter to the trading station: it lowers a crate on a rope. Load it with cash, perfume, plush toys, liquor and other finds, send it up to sell, and buy the deeds of the blocks next door to loot them legally. Highways can be bought on their own to reach the other towns without paying for the woods. The helicopter also sells batteries, food and water, but dearer every day and with every deed you own. Press M to see your land, what is for sale and what it costs. Requires Bell 206 JetRanger and Xainner's Hangar, both by Xainner, for the helicopter. Inspired by the Build 41 PZ Tycoon Challenge. Single player.
+modversion=0.1
+versionMin=42.22.0
+require=\HangarBell206
+poster=poster.png

@@ -1,0 +1,8 @@
+# Made by test\run.ps1: holds copies of other people's mods. Never upload.
+/test/data_*/
+
+# Made by the tools from the game's and Raven Creek's maps (176 MB)
+/work/
+
+__pycache__/
+*.pyc

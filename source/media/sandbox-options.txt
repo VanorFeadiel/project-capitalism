@@ -1,0 +1,14 @@
+VERSION = 1,
+
+option ProjectCapitalism.Enabled { type = boolean, default = true, page = ProjectCapitalism, translation = ProjectCapitalism_Enabled, }
+option ProjectCapitalism.DeedPrices { type = integer, min = 10, max = 1000, default = 100, page = ProjectCapitalism, translation = ProjectCapitalism_DeedPrices, }
+option ProjectCapitalism.SilverCoin { type = integer, min = 0, max = 1000, default = 5, page = ProjectCapitalism, translation = ProjectCapitalism_SilverCoin, }
+option ProjectCapitalism.SupplyDaily { type = integer, min = 0, max = 50, default = 2, page = ProjectCapitalism, translation = ProjectCapitalism_SupplyDaily, }
+option ProjectCapitalism.SupplyPerSection { type = integer, min = 0, max = 50, default = 1, page = ProjectCapitalism, translation = ProjectCapitalism_SupplyPerSection, }
+option ProjectCapitalism.HoursBetweenVisits { type = integer, min = 0, max = 720, default = 24, page = ProjectCapitalism, translation = ProjectCapitalism_HoursBetweenVisits, }
+option ProjectCapitalism.FlightMinutes { type = integer, min = 1, max = 720, default = 45, page = ProjectCapitalism, translation = ProjectCapitalism_FlightMinutes, }
+option ProjectCapitalism.StayMinutes { type = integer, min = 10, max = 1440, default = 120, page = ProjectCapitalism, translation = ProjectCapitalism_StayMinutes, }
+option ProjectCapitalism.HelicopterNoise { type = integer, min = 0, max = 500, default = 100, page = ProjectCapitalism, translation = ProjectCapitalism_HelicopterNoise, }
+option ProjectCapitalism.BlockGathering { type = boolean, default = true, page = ProjectCapitalism, translation = ProjectCapitalism_BlockGathering, }
+option ProjectCapitalism.ShowWarning { type = boolean, default = true, page = ProjectCapitalism, translation = ProjectCapitalism_ShowWarning, }
+option ProjectCapitalism.SpareBatteries { type = integer, min = 0, max = 20, default = 1, page = ProjectCapitalism, translation = ProjectCapitalism_SpareBatteries, }
