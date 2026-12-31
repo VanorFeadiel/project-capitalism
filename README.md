@@ -13,7 +13,8 @@ Needs Build 42.22 or later (tested on 42.23), single player.
 
 ## Credits
 Helicopter model and rotor sound: Xainner, used from Xainner's own mods, not copied here. Raven Creek for Build 42: BuchoJefe (optional map, not
-copied here). Idea: the Build 41 PZ Tycoon Challenge. Project Zomboid belongs to The Indie Stone; this mod is not official.
+copied here). Idea: the Build 41 PZ Tycoon Challenge by Koester (Koesterism on Reddit,
+[r/KoestersPZthing](https://www.reddit.com/r/KoestersPZthing/)). Project Zomboid belongs to The Indie Stone; this mod is not official.
 
 ## License
 [MIT](LICENSE) for this mod's own code, texts and tools. It does not cover other people's work: Project Zomboid's art and map belong to The Indie Stone,
