@@ -10,7 +10,13 @@ require "ISUI/ISLabel"
 
 local REACH = 12                    -- how close to the landing spot you must be to call and to trade
 local function hours() return getGameTime():getWorldAgeHours() end
-local function clock(h) return string.format("%d:%02d", math.floor(h), math.floor((h - math.floor(h)) * 60)) end
+-- 0.75 -> "45 min", 21.25 -> "21 h 15 min"; the same in both languages. Rounded up: never "0 min" while there is still time
+local function clock(h)
+    local m = math.max(0, math.ceil(h * 60 - 0.001))
+    if m < 60 then return m .. " min" end
+    return math.floor(m / 60) .. " h" .. (m % 60 > 0 and (" " .. m % 60 .. " min") or "")
+end
+PCap.clock = clock
 function PCap.money(n)
     local s, out = tostring(math.floor(n)), ""
     while #s > 3 do out = "," .. string.sub(s, -3) .. out; s = string.sub(s, 1, -4) end
@@ -22,13 +28,13 @@ function PCap.nearStation(player)
     local st = PCap.state().station
     return st ~= nil and math.floor(player:getZ()) == (st[3] or 0) and (player:getX() - st[1]) ^ 2 + (player:getY() - st[2]) ^ 2 <= REACH * REACH
 end
--- a landing spot: your land, on the ground or on a roof, open sky, 7x7 tiles without walls, trees or furniture
+-- a landing spot: your land, on the ground or on a roof, open sky, 7x7 tiles without walls, trees, furniture or cars
 function PCap.canLand(sq)
     if not sq then return false end
     for dx = -3, 3 do
         for dy = -3, 3 do
             local s = getCell():getGridSquare(sq:getX() + dx, sq:getY() + dy, sq:getZ())
-            if not s or not s:getFloor() or not PCap.ownedAt(s:getX(), s:getY()) or not s:isOutside() or not (s:isFree(false) or PCap.Desk.on(s)) or s:HasTree() then return false end
+            if not s or not s:getFloor() or not PCap.ownedAt(s:getX(), s:getY()) or not s:isOutside() or not (s:isFree(false) or PCap.Desk.on(s)) or s:HasTree() or s:isVehicleIntersecting() then return false end
         end
     end
     return true
@@ -50,17 +56,24 @@ end
 function PCap.canCall()
     local s = PCap.state()
     if PCap.storm() then return false, "IGUI_PC_Storm" end
-    if s.heli then return false, "IGUI_PC_OnItsWay" end
+    if s.heli then
+        if s.heli.phase == "landed" then return false, "IGUI_PC_Landed" end
+        if s.heli.delayed then return false, "IGUI_PC_StormDelay" end
+        return false, "IGUI_PC_OnItsWay", clock(s.heli.arrive - hours())
+    end
     if s.nextCall and hours() < s.nextCall then return false, "IGUI_PC_TooSoon", clock(s.nextCall - hours()) end
+    if not PCap.canLand(PCap.Heli.square()) then return false, "IGUI_PC_NoRoom" end
     return true
 end
+-- returns: on its way, and what to tell the player either way
 function PCap.callHelicopter()
-    if not PCap.canCall() then return false end
+    local can, why, arg = PCap.canCall()
+    if not can then return false, why, arg end
     local s, now = PCap.state(), hours()
     local arrive = now + PCap.opt("FlightMinutes", 45) / 60
     s.heli = { phase = "coming", arrive = arrive, leave = arrive + PCap.opt("StayMinutes", 120) / 60 }
     s.nextCall = now + PCap.opt("HoursBetweenVisits", 24)
-    return true
+    return true, "IGUI_PC_Called", clock(arrive - now)
 end
 -- here and open for business: a storm ends that at once, before the helicopter is gone
 function PCap.landed() local h = PCap.state().heli; return h ~= nil and h.phase == "landed" and not PCap.storm() end
@@ -70,10 +83,10 @@ local function clearShown()
     if shown.ring then getWorldMarkers():removeGridSquareMarker(shown.ring) end
     shown = {}
 end
-local function tell(key, good)
+local function tell(key, good, arg)
     local p = getPlayer()
     if not p then return end
-    if good then HaloTextHelper.addGoodText(p, getText(key)) else HaloTextHelper.addBadText(p, getText(key)) end
+    if good then HaloTextHelper.addGoodText(p, getText(key, arg)) else HaloTextHelper.addBadText(p, getText(key, arg)) end
 end
 local function noise(st)
     local r = PCap.opt("HelicopterNoise", 100)
@@ -103,6 +116,8 @@ function PCap.stepHelicopter()
             s.heli.delayed = true
             return "delayed"
         end
+        -- something was put there meanwhile; only judged when you are there, since far away the place isn't loaded
+        if PCap.nearStation(getPlayer()) and not PCap.canLand(PCap.Heli.square()) then s.heli, s.nextCall = nil, nil; return "blocked" end
         if s.heli.delayed then s.heli.leave = hours() + PCap.opt("StayMinutes", 120) / 60 end
         s.heli.phase = "landed"
         return "landed"
@@ -119,6 +134,7 @@ function PCap.everyMinute()
     if what or m == 0 or PCap.landed() and m % 10 == 0 then pcall(PCap.logSpeed, "helicopter " .. (what or s.heli and s.heli.phase or "away")) end
     if what == "landed" then tell("IGUI_PC_Landed", true); noise(s.station)
     elseif what == "delayed" then tell("IGUI_PC_StormDelay", false)
+    elseif what == "blocked" then tell("IGUI_PC_Blocked", false)
     elseif what == "left" or what == "storm" then
         tell(what == "storm" and "IGUI_PC_StormLeft" or "IGUI_PC_Left", false); clearShown()
         if PCapWindow.instance then PCapWindow.instance:close() end
@@ -316,6 +332,7 @@ function PCap.menu(playerNum, context, objects, test)
             o.notAvailable = true
             if why then local t = ISWorldObjectContextMenu.addToolTip(); t.description = why; o.toolTip = t end
         end
+        return o
     end
     local st, near = PCap.state().station, PCap.nearStation(player)
     if PCap.landed() then
@@ -327,7 +344,17 @@ function PCap.menu(playerNum, context, objects, test)
         option("IGUI_PC_SendUp", function() report(PCap.sendCrate(player)) end, near and crate, why)
     else
         local can, why, arg = PCap.canCall()
-        option("IGUI_PC_Call", function() if PCap.callHelicopter() then tell("IGUI_PC_Called", true) end end, near and can, getText(near and why or "IGUI_PC_GoToStation", arg))
+        -- can always be clicked, and always answers: when it arrives, or why it isn't coming. The same stands in the tooltip.
+        local o = option("IGUI_PC_Call", function()
+            if not PCap.nearStation(player) then return tell("IGUI_PC_GoToStation", false) end
+            local ok, key, a = PCap.callHelicopter()
+            tell(key, ok, a)
+        end, true)
+        local t = ISWorldObjectContextMenu.addToolTip()
+        if not near then t.description = getText("IGUI_PC_GoToStation")
+        elseif can then t.description = getText("IGUI_PC_ArrivesIn", clock(PCap.opt("FlightMinutes", 45) / 60))
+        else t.description = getText(why, arg) end
+        o.toolTip = t
     end
     option("IGUI_PC_FindStation", function() PCap.highlight = nil; ISWorldMap.ShowWorldMap(playerNum, st[1], st[2], 18) end, true)
     if sq then

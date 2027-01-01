@@ -27,7 +27,7 @@ Mods must also follow The Indie Stone's [modding policy](https://projectzomboid.
    on the roof of the Grand Ohio Mall in Louisville, with a flashlight, a spare battery and the mall's key.
    The way in: stairs off the pad, stairs down to the parking deck, one door (119 steps).
 2. The mall is yours. Looting anywhere else is refused; walking there is not: a red panel then shows where you are and what the deed costs.
-3. Right-click > Project Capitalism > call the helicopter. After 45 minutes it hovers over the trading station and lowers
+3. Right-click > Project Capitalism > call the helicopter. It always answers: when it arrives, or why it isn't coming (storm, last call too recent, landing zone without 7 by 7 free tiles). If the zone gets blocked while it is on its way and you are there, it turns back and can be called again at once. After 45 minutes it hovers over the trading station and lowers
    a crate (holds 100), its shadow growing where it will land. Whoever stays under it is knocked over: scratches on the head and body and some pain, never death. Load it, send it up: what is worth money is sold, the rest is put on the ground. It comes back
    empty until the helicopter leaves after 2 hours; a load still in the crate is sold then.
    It doesn't fly in a thunderstorm, tropical storm or blizzard: no calls, a flight on its way waits, a visit is cut short

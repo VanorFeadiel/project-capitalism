@@ -253,7 +253,9 @@ section("warning", function()
     at(-50, -50); check("off the map", pcall(PCap.syncWarning)); at(away[1], away[2]); PCap.syncWarning(); t = getTimestampMs(); for _ = 1, 20000 do PCap.syncWarning() end; t = (getTimestampMs() - t) / 20000; check("costs next to nothing", t < 0.05, string.format("%.4f ms a tick", t)); at(home[1], home[2]); PCap.syncWarning(); s.warnX, s.warnY = nil, nil
 end)
 
+local realLand = PCap.canLand
 section("helicopter", function()
+    PCap.canLand = function() return true end; check("times in words", PCap.clock(0.75) == "45 min" and PCap.clock(1) == "1 h" and PCap.clock(21.25) == "21 h 15 min" and PCap.clock(0.001) == "1 min", PCap.clock(21.25))
     local s = fresh(); clock = 100; at(home[1] + 3, home[2]); check("near the station", PCap.nearStation(me)); at(home[1] + 13, home[2]); check("too far", not PCap.nearStation(me)); at(home[1], home[2])
     check("called", PCap.callHelicopter() and not PCap.landed()); check("not twice", not PCap.callHelicopter())
     clock = 100.7; check("still coming", PCap.stepHelicopter() == nil); clock = 100.76; check("lands after 45 minutes", PCap.stepHelicopter() == "landed" and PCap.landed())
@@ -263,16 +265,17 @@ section("helicopter", function()
     local log = {}; local function note(n) return function(...) table.insert(log, n); return { n } end end
     local real = { getWorldMarkers, addSound, getCell }
     getWorldMarkers = function() return { addGridSquareMarker = note("ring"), removeGridSquareMarker = note("ring gone") } end; addSound = note("noise")
-    local wall; getCell = function() return { getGridSquare = function(_, x, y, z) return { getX = function() return x end, getY = function() return y end, getZ = function() return z end, getFloor = function() return true end, isOutside = function() return true end, isFree = function() return wall ~= x end, HasTree = function() return false end, getObjects = function() return ArrayList.new() end } end } end; local move = PCap.Desk.move; PCap.Desk.move = function() end
-    said = {}; PCap.callHelicopter(); for m = 1, 180 do clock = clock + 1 / 60; minute = m % 60; PCap.everyMinute() end
+    local wall; getCell = function() return { getGridSquare = function(_, x, y, z) return { getX = function() return x end, getY = function() return y end, getZ = function() return z end, getFloor = function() return true end, isOutside = function() return true end, isFree = function() return wall ~= x end, HasTree = function() return false end, isVehicleIntersecting = function() return CAR == x end, getObjects = function() return ArrayList.new() end } end } end; local move = PCap.Desk.move; PCap.Desk.move = function() end
+    PCap.canLand = realLand; said = {}; PCap.callHelicopter(); for m = 1, 180 do clock = clock + 1 / 60; minute = m % 60; PCap.everyMinute() end
     local t = table.concat(log, ","); check("noise and ring, and all gone at the end", string.find(t, "^noise,ring") ~= nil and string.find(t, "ring gone$") ~= nil, t); check("messages", last() == "-The helicopter has left" and #said == 3, table.concat(said, " | "))
     local sq = getCell():getGridSquare(home[1] + 10, home[2], 0); check("the station can move", PCap.setStation(sq) and s.station[1] == home[1] + 10 and s.station[3] == 0); at(home[1] + 10, home[2], 0); check("and is found there", PCap.nearStation(me)); at(home[1] + 10, home[2], 5); check("but not from five floors up", not PCap.nearStation(me))
-    wall = home[1] + 12; check("not beside a wall", not PCap.canLand(sq)); wall = nil; check("not on other land", not PCap.canLand(getCell():getGridSquare(away[1], away[2], 0)))
+    wall = home[1] + 12; check("not beside a wall", not PCap.canLand(sq)); wall = nil; CAR = home[1] + 12; check("not beside a car", not PCap.canLand(sq)); CAR = nil; check("not on other land", not PCap.canLand(getCell():getGridSquare(away[1], away[2], 0)))
     getWorldMarkers, addSound, getCell = real[1], real[2], real[3]; PCap.Desk.move = move
     local ok = pcall(function() return getWorldMarkers().addGridSquareMarker end); check("the game has the marker functions", ok and getWorldMarkers().addGridSquareMarker ~= nil and getWorldMarkers().removeGridSquareMarker ~= nil)
 end)
 
 section("storm", function()
+    PCap.canLand = function() return true end
     local s = fresh(); clock = 1000; at(home[1], home[2]); check("plain weather or rain: no storm", not PCap.storm() and PCap.canCall())
     for _, k in ipairs({ "thunder", "tropical", "blizzard" }) do weather = { [k] = true }; local can, why = PCap.canCall(); check(k .. ": no call", not can and why == "IGUI_PC_Storm" and not PCap.callHelicopter() and s.heli == nil) end
     weather = { thunder = true, over = true }; check("flag left over from a storm that ended", not PCap.storm()); weather = {}
@@ -280,7 +283,7 @@ section("storm", function()
     clock = 1005; weather = {}; check("arrives when the storm is over", PCap.stepHelicopter() == "landed" and PCap.landed()); clock = 1006.9; check("and stays its full two hours", PCap.stepHelicopter() == nil and PCap.landed())
     weather = { blizzard = true }; check("storm during the visit: business stops at once", not PCap.landed()); check("and it leaves", PCap.stepHelicopter() == "storm" and s.heli == nil); weather = {}; check("may be called right after", PCap.canCall() == true)
     s.heli = { phase = "landed", arrive = 1006, leave = 1009 }; local win = PCapWindow.open(me); s.balance = 1000; win:update(); check("window open in fair weather", PCapWindow.instance == win); weather = { thunder = true }; win:update(); check("the storm closes the window, nothing can be bought", PCapWindow.instance == nil and s.balance == 1000)
-    said = {}; PCap.everyMinute(); check("message", last() == "-Storm: the helicopter leaves. Call it again when it has passed.", last()); weather = {}
+    said = {}; PCap.everyMinute(); check("message", last() == "-Storm: the helicopter leaves. Call it again when it has passed.", last()); weather = {}; PCap.canLand = realLand
 end)
 
 -- a pretend world of real squares around the station
@@ -416,8 +419,17 @@ section("right-click menu", function()
     local function menu() local top = { subs = {} }; local got = {}; local realNew = ISContextMenu.getNew; ISContextMenu.getNew = function() return { addOption = function(_, t, _, fn) local o = { name = t, fn = fn }; table.insert(got, o); return o end } end
         local tip = ISWorldObjectContextMenu.addToolTip; ISWorldObjectContextMenu.addToolTip = function() return {} end
         PCap.menu(0, { addOption = function(_, t) return { name = t } end, addSubMenu = function() end }, { { getSquare = function() return getCell():getGridSquare(home[1], home[2], 0) end } }, false); ISContextMenu.getNew = realNew; ISWorldObjectContextMenu.addToolTip = tip; return got end
-    local m = menu(); local t = ""; for _, o in ipairs(m) do t = t .. " | " .. o.name .. (o.notAvailable and " (no)" or "") end; out("  " .. t); check("call is offered", m[1].name == "Call the helicopter" and not m[1].notAvailable); m[1].fn(); check("and works", PCap.state().heli ~= nil)
-    m = menu(); check("on its way", m[1].notAvailable and m[1].toolTip.description == "The helicopter is already on its way.", m[1].toolTip and m[1].toolTip.description); PCap.state().heli.phase = "landed"; m = menu(); check("trade is offered, the crate not yet", m[1].name == "Trade with the helicopter" and not m[1].notAvailable and m[2].notAvailable and m[3].notAvailable, m[2].name); H.putCrate(); m = menu(); check("then loading and selling", m[2].name == "Load what I carry" and not m[2].notAvailable and not m[3].notAvailable); me:getInventory():clear(); me:getInventory():AddItem("Base.Money"); m[2].fn(); m[3].fn(); check("and both work", PCap.state().balance == 5 and last() == "+Sold for $5", last())
+    local m = menu(); local t = ""; for _, o in ipairs(m) do t = t .. " | " .. o.name .. (o.notAvailable and " (no)" or "") end; out("  " .. t); check("call is offered", m[1].name == "Call the helicopter" and not m[1].notAvailable); check("it says when it would arrive", m[1].toolTip.description == "It would arrive in 45 min.", m[1].toolTip.description)
+    -- every refusal is said out loud, and nothing is called
+    local function no(name, text) said = {}; m = menu(); m[1].fn(); check("refused, and says why: " .. name, not m[1].notAvailable and last() == "-" .. text and m[1].toolTip.description == text and PCap.state().heli == nil and PCap.state().nextCall == nil, last()) end
+    weather = { thunder = true }; no("storm", "The helicopter isn't coming: it doesn't fly in a storm."); weather = {}
+    local q = squares[(home[1] + 3) .. "," .. home[2] .. "," .. home[3]]; local function block(on) if on then q:getProperties():set(IsoFlagType.solidtrans) else q:getProperties():unset(IsoFlagType.solidtrans) end; q:setCachedIsFree(false) end
+    block(true); no("landing zone", "Not coming: landing zone too small (needs 7 by 7 free tiles)"); block(false)
+    at(away[1], away[2]); no("too far away", "Go to the trading station first."); at(home[1], home[2])
+    said = {}; m = menu(); m[1].fn(); check("and works", PCap.state().heli ~= nil and last() == "+Helicopter called: it arrives in 45 min", last())
+    -- blocked while it was on its way
+    local s = PCap.state(); clock = 300.8; block(true); PCap.everyMinute(); check("blocked meanwhile: it turns back, and may be called again at once", s.heli == nil and s.nextCall == nil and string.find(last(), "turned back", 1, true) ~= nil, last()); block(false); clock = 300; PCap.callHelicopter()
+    m = menu(); m[1].fn(); check("on its way", last() == "-The helicopter is already on its way: it arrives in 45 min." and m[1].toolTip.description == "The helicopter is already on its way: it arrives in 45 min.", m[1].toolTip and m[1].toolTip.description); PCap.state().heli.phase = "landed"; m = menu(); check("trade is offered, the crate not yet", m[1].name == "Trade with the helicopter" and not m[1].notAvailable and m[2].notAvailable and m[3].notAvailable, m[2].name); H.putCrate(); m = menu(); check("then loading and selling", m[2].name == "Load what I carry" and not m[2].notAvailable and not m[3].notAvailable); me:getInventory():clear(); me:getInventory():AddItem("Base.Money"); m[2].fn(); m[3].fn(); check("and both work", PCap.state().balance == 5 and last() == "+Sold for $5", last())
 end)
 
 section("memory", function()
