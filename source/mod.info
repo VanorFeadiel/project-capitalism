@@ -5,3 +5,4 @@ modversion=0.1
 versionMin=42.22.0
 require=\HangarBell206
 poster=poster.png
+icon=icon.png

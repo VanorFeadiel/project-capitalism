@@ -18,7 +18,7 @@ copied here). Idea: the Build 41 PZ Tycoon Challenge by Koester (Koesterism on R
 
 ## License
 [MIT](LICENSE) for this mod's own code, texts and tools. It does not cover other people's work: Project Zomboid's art and map belong to The Indie Stone,
-and the helicopter in the pictures to Xainner. That concerns `art\`, `poster.png` and `challenge.png`: ask their owners before reusing those.
+and the helicopter in the pictures to Xainner. That concerns `art\`, `poster.png`, `icon.png` and `challenge.png`: ask their owners before reusing those.
 Mods must also follow The Indie Stone's [modding policy](https://projectzomboid.com/blog/modding-policy/), which doesn't allow selling them.
 
 ## How it plays
@@ -76,7 +76,7 @@ Mine, to confirm or change:
 - `source\lua\shared\ProjectCapitalism_Core.lua`: land, prices, what may be taken. No screen, so testable.
 - `source\lua\client\`: `_Rules` (refusals), `_Trade` (visits, window, menu), `_Helicopter` (flight, crate, rappel, drawing), `_Map`, `_Start`, `_Warning` (the panel while off your land).
 - `source\text\EN.json`, `FR.json` (Quebec French), `source\media\sandbox-options.txt` (12 options).
-- `tools\`: `mapcut.py` cuts the game's map into sections, `raven.py` does the same for the map mod Raven Creek (Workshop 3484263516) and writes `source\lua\shared\ProjectCapitalism_RavenCreek.lua`, `income.py` estimates loot, `roof.py` + `wayDown.py` check the roof.
+- `tools\`: `mapcut.py` cuts the game's map into sections, `raven.py` does the same for the map mod Raven Creek (Workshop 3484263516) and writes `source\lua\shared\ProjectCapitalism_RavenCreek.lua`, `income.py` estimates loot, `thumbnail.ps1` makes the poster and challenge picture, `icon.py` the icon, `roof.py` + `wayDown.py` check the roof.
 
 ## Build and test
 After changing code or texts: `tools\pack.py`. After a game update: `mapcut.py`, `income.py`, `roof.py`, `wayDown.py`, `make_mod.py`, `raven.py`

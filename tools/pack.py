@@ -20,6 +20,6 @@ def pack(data=None):
     code = "".join(p.read_text("utf8") for p in (SRC / "lua").rglob("*.lua")); used = set(re.findall(r"IGUI_PC_\w+", code))
     miss = {u for u in used if u not in a["IG_UI"] and not u.endswith("_")}; assert not miss, miss
     idle = {k for k in a["IG_UI"] if k not in used and not k.startswith("IGUI_PC_Kind_")}; assert not idle, "texts never used: %s" % idle
-    shutil.copy(SRC / "mod.info", base / "mod.info"); shutil.copy(SRC / "poster.png", base / "poster.png")
+    shutil.copy(SRC / "mod.info", base / "mod.info"); shutil.copy(SRC / "poster.png", base / "poster.png"); shutil.copy(SRC / "icon.png", base / "icon.png")
     (OUT / "common").mkdir(); (OUT / "common/readme.txt").write_text("Files for all game versions go here. This mod has none.\n")
 if __name__ == "__main__": pack(); print("packed")
