@@ -1,0 +1,51 @@
+[h1]Project Capitalism: can't let the commie zomboids stop profiteering[/h1]
+
+[b]Don't own it? Don't touch it.[/b]
+
+[i]This is a beta: thank you for testing! Please say in the comments what broke, what was unclear and how the prices felt. For errors, add your mod list and the file console.txt from your Zomboid folder.[/i]
+
+You rappel from a helicopter onto the roof of the Grand Ohio Mall in Louisville with a flashlight, a spare battery and the mall's key. The power is out, the mall is dark, and it is the only place you may loot. Sell what you find, buy the land next door, and keep going until all of Knox County is yours.
+
+Inspired by Koester's PZ Tycoon Challenge for Build 41, rebuilt for Build 42.
+
+[h2]Key features[/h2]
+[list]
+[*][b]Buy Knox County by the deed.[/b] 12 towns, 1,324 sections with buildings. Prices follow the size of the buildings, counting every floor.
+[*][b]Loot only what you own.[/b] You can walk anywhere, but looting is refused off your land. So are foraging, logging, fishing, trapping and harvesting crops (optional). A panel warns you and shows what the deed costs.
+[*][b]Sell by helicopter.[/b] Call it, load the crate it lowers on a rope, and send it up for cash. It is loud, it won't fly in a storm, and standing under the crate is a bad idea.
+[*][b]Buy roads on their own.[/b] Follow the highways to the next town without paying for all the woods.
+[*][b]See your empire on the map.[/b] Press M to see your land, what is for sale and what it costs.
+[*][b]Play the stock market.[/b] Stock certificates are worth more when you own that company's locations: up to 5 times the price.
+[*][b]Buy supplies, at a price.[/b] Batteries, food and water cost more every day and with every deed you own.
+[*][b]Move your trading station[/b] to any open 7x7 spot on your land, even a roof.
+[/list]
+
+[h2]What sells?[/h2]
+Cash, cigarettes, credit cards, perfume, make-up, plush toys, alcohol, silver and gold coins, stock certificates and more. Jewellery is worthless until you turn it into coins.
+
+[h2]How to play[/h2]
+[list]
+[*][b]Challenge:[/b] New Game > Challenges > Project Capitalism. Rare loot that never respawns, Insane zombie population, no power or water, and the whole map revealed.
+[*][b]Other game modes:[/b] choose a Project Capitalism starting place, on the mall's roof or inside. Your own world settings are kept.
+[*][b]To trade:[/b] right-click > Project Capitalism, near your trading station.
+[/list]
+Sandbox options cover deed prices, supply costs, helicopter timing and noise, the gathering rules and more.
+
+[h2]Raven Creek support[/h2]
+If your world includes Raven Creek B42, the city is for sale too: 207 more sections with buildings. It is detected automatically and is not required. The deeds don't fit other mods that change the map.
+
+[h2]Requirements and compatibility[/h2]
+[list]
+[*]Build 42.22 or later (tested on 42.23)
+[*]Single player only
+[*]Requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854608005]Bell 206 JetRanger[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3842986397]Xainner's Hangar[/url], both by Xainner
+[*]Start a new game
+[*]English and French (Québec)
+[/list]
+
+[h2]Credits[/h2]
+[list]
+[*][b]Koester[/b] (Koesterism on Reddit) for the original Build 41 PZ Tycoon Challenge, which inspired this mod. Guide: r/KoestersPZthing
+[*][b]Xainner[/b] for the Bell 206 helicopter model and rotor sound, used with permission through the required mods.
+[*][b]BuchoJefe[/b] for the Build 42 conversion of [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3484263516]Raven Creek[/url] (optional map).
+[/list]

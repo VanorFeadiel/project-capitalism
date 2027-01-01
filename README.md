@@ -83,4 +83,9 @@ After changing code or texts: `tools\pack.py`. After a game update: `mapcut.py`,
 (raise `DATA_VERSION` in it if sections changed: saves find their land again by position). After an update of Raven Creek: `raven.py cut`, `raven.py` (raise its `VERSION`), `pack.py`. Then `test\run.ps1`
 (four parts in parallel, about 45 s, uses the game's own classes, touches no save). Python: `C:\llm\venv\Scripts\python.exe`.
 
+## Install and Workshop
+`tools\install.ps1` (game closed) copies the built mod to `Zomboid\mods` and to the upload folder `Zomboid\Workshop\ProjectCapitalism`, and uploads nothing.
+Always use it: when both exist, the game loads the one in the upload folder. After changing `workshop\description.txt`, add `-text`; the Workshop number and
+visibility are kept. Uploading is done by hand in the game: main menu > Workshop.
+
 The test cannot show anything visual, and it uses a stand-in for removing the crate from a loaded map.
