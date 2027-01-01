@@ -362,10 +362,12 @@ function H.rappel(dt)
     H.hold(i)
 end
 
+H.frames, H.framesMs, H.slowest = 0, 0, 0    -- since the last line in the log, pauses left out
 local lastMs
 function H.tick()
     local now = getTimestampMs()
     local dt = lastMs and math.max(0, math.min(0.1, (now - lastMs) / 1000)) or 0
+    if lastMs and now - lastMs < 2000 then H.frames, H.framesMs, H.slowest = H.frames + 1, H.framesMs + now - lastMs, math.max(H.slowest, now - lastMs) end
     lastMs = now
     if not PCap.on() or not getPlayer() then return end
     if isGamePaused() then return end

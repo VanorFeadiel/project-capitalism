@@ -1,6 +1,7 @@
 -- Project Capitalism: the trading station, the helicopter's visits and the trading window.
 require "ProjectCapitalism_Core"
 require "ProjectCapitalism_Helicopter"
+require "ProjectCapitalism_Station"
 require "ISUI/ISCollapsableWindow"
 require "ISUI/ISTabPanel"
 require "ISUI/ISScrollingListBox"
@@ -27,7 +28,7 @@ function PCap.canLand(sq)
     for dx = -3, 3 do
         for dy = -3, 3 do
             local s = getCell():getGridSquare(sq:getX() + dx, sq:getY() + dy, sq:getZ())
-            if not s or not s:getFloor() or not PCap.ownedAt(s:getX(), s:getY()) or not s:isOutside() or not s:isFree(false) or s:HasTree() then return false end
+            if not s or not s:getFloor() or not PCap.ownedAt(s:getX(), s:getY()) or not s:isOutside() or not (s:isFree(false) or PCap.Desk.on(s)) or s:HasTree() then return false end
         end
     end
     return true
@@ -36,6 +37,7 @@ function PCap.setStation(sq)
     local s = PCap.state()
     if s.heli or not PCap.canLand(sq) then return false end
     s.station = { sq:getX(), sq:getY(), sq:getZ() }
+    PCap.Desk.move()
     return true
 end
 
@@ -83,6 +85,13 @@ local function show(s)
     if not sq then clearShown()                                            -- walked out of range
     elseif not shown.ring then shown.ring = getWorldMarkers():addGridSquareMarker(sq, 0.2, 0.9, 0.3, true, 4) end
 end
+-- One line in the game's log every hour, and every ten minutes during a visit: tells whether slowness comes with the
+-- helicopter, with zombies, or with the game's memory running full.
+function PCap.logSpeed(what)
+    local H, used = PCap.Heli, collectgarbage("count")
+    print(string.format("ProjectCapitalism: %s: %.0f frames a second, slowest %d ms, %d zombies near, %.0f MB of memory in use", what, H.frames * 1000 / math.max(1, H.framesMs), H.slowest, getCell():getZombieList():size(), used / 1024))
+    H.frames, H.framesMs, H.slowest = 0, 0, 0
+end
 -- the logic alone, so it can be tested: returns what happened
 function PCap.stepHelicopter()
     local s = PCap.state()
@@ -106,6 +115,8 @@ function PCap.everyMinute()
     if not PCap.on() or not getPlayer() then return end
     local s = PCap.state()
     local what = PCap.stepHelicopter()
+    local m = getGameTime():getMinutes()
+    if what or m == 0 or PCap.landed() and m % 10 == 0 then pcall(PCap.logSpeed, "helicopter " .. (what or s.heli and s.heli.phase or "away")) end
     if what == "landed" then tell("IGUI_PC_Landed", true); noise(s.station)
     elseif what == "delayed" then tell("IGUI_PC_StormDelay", false)
     elseif what == "left" or what == "storm" then

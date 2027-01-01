@@ -17,7 +17,7 @@ Inspired by Koester's PZ Tycoon Challenge for Build 41, rebuilt for Build 42.
 [*][b]See your empire on the map.[/b] Press M to see your land, what is for sale and what it costs.
 [*][b]Play the stock market.[/b] Stock certificates are worth more when you own that company's locations: up to 5 times the price.
 [*][b]Buy supplies, at a price.[/b] Batteries, food and water cost more every day and with every deed you own.
-[*][b]Move your trading station[/b] to any open 7x7 spot on your land, even a roof.
+[*][b]Move your trading station[/b] to any open 7x7 spot on your land, even a roof. Its radio table goes along, and nobody can carry it off.
 [/list]
 
 [h2]What sells?[/h2]

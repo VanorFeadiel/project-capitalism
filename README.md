@@ -35,7 +35,7 @@ Mods must also follow The Indie Stone's [modding policy](https://projectzomboid.
 4. Buy deeds of land touching yours, or batteries, food and water. M shows your land (green) and what is for sale.
 5. Stock certificates sell for $200. 23 of the 63 companies on them have places on the map: the first one you own
    doubles their shares, all of them make it x5. The mall's GigaMart, Spiffo's, Pharmahug and Palm Travel count from the start. See the Stocks tab.
-6. The trading station can be moved to any open 7x7 spot you own, on the ground or on a roof.
+6. The trading station is marked by a table with an army ham radio at the edge of the landing spot. It can't be picked up, turned, taken apart or smashed; anything that destroys it anyway, it is put back. The station, with its table, moves to any open 7x7 spot you own, on the ground or on a roof: right-click > Move the trading station here.
 
 Goal: every town. 1,324 town sections, $2,393,650 for the deeds, plus roads. 139 of them touch no road:
 they need 117 pieces of open land or road, $72,500 together.
@@ -74,7 +74,7 @@ Mine, to confirm or change:
 
 ## Files
 - `source\lua\shared\ProjectCapitalism_Core.lua`: land, prices, what may be taken. No screen, so testable.
-- `source\lua\client\`: `_Rules` (refusals), `_Trade` (visits, window, menu), `_Helicopter` (flight, crate, rappel, drawing), `_Map`, `_Start`, `_Warning` (the panel while off your land).
+- `source\lua\client\`: `_Rules` (refusals), `_Trade` (visits, window, menu), `_Helicopter` (flight, crate, rappel, drawing), `_Station` (the table with the radio), `_Map`, `_Start`, `_Warning` (the panel while off your land).
 - `source\text\EN.json`, `FR.json` (Quebec French), `source\media\sandbox-options.txt` (12 options).
 - `tools\`: `mapcut.py` cuts the game's map into sections, `raven.py` does the same for the map mod Raven Creek (Workshop 3484263516) and writes `source\lua\shared\ProjectCapitalism_RavenCreek.lua`, `income.py` estimates loot, `thumbnail.ps1` makes the poster and challenge picture, `icon.py` the icon, `roof.py` + `wayDown.py` check the roof.
 
@@ -87,5 +87,7 @@ After changing code or texts: `tools\pack.py`. After a game update: `mapcut.py`,
 `tools\install.ps1` (game closed) copies the built mod to `Zomboid\mods` and to the upload folder `Zomboid\Workshop\ProjectCapitalism`, and uploads nothing.
 Always use it: when both exist, the game loads the one in the upload folder. After changing `workshop\description.txt`, add `-text`; the Workshop number and
 visibility are kept. Uploading is done by hand in the game: main menu > Workshop.
+
+To look into slowness: the mod writes one line to the game's log (`console.txt`) every in-game hour, and every ten minutes while the helicopter is there: frames a second, slowest frame, zombies near, memory in use. The game's own limit is 3,072 MB unless raised (`-Xmx` in its `ProjectZomboid64.json`).
 
 The test cannot show anything visual, and it uses a stand-in for removing the crate from a loaded map.

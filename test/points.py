@@ -9,3 +9,7 @@ while len(out) < 3200:
     if (cx, cy) not in have: out.append((cx * 256 + random.randrange(256), cy * 256 + random.randrange(256), -(cx * 100 + cy + 1)))
 raven = pickle.load(open(W0 / "raven/points.pkl", "rb"))      # the same with the map Raven Creek, from tools/raven.py
 open(sys.argv[1], "w").write("".join("local %s = {%s}\n" % (n, ",".join("{%d,%d,%d}" % q for q in v)) for n, v in (("POINTS", out), ("RAVEN", raven))))
+sys.path.insert(0, str(W0.parent / "tools")); import tiles                  # the real properties of the station's furniture: this test loads no tiles
+WANT = ("furniture_tables_high_01_4", "furniture_tables_high_01_5", "appliances_com_01_8")
+real = {t: d for t, d in tiles.properties() if t in WANT}; assert len(real) == 3
+open(sys.argv[1], "a").write("local TILES = {" + ",".join('["%s"]={%s}' % (t, ",".join('["%s"]="%s"' % e for e in d.items())) for t, d in real.items()) + "}\n")

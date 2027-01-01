@@ -18,22 +18,28 @@ end
 function PCap.on() return PCap.opt("Enabled", true) and not isClient() and not isServer() end
 
 -- ---------------------------------------------------------------- the map
-local grids = {}
+-- Decoded cells take 236 KB each and there are 1,256 of them, in a game that has 3 GB for everything: only the 32 to 64 used last are kept.
+local grids, older, kept = {}, {}, 0
+local function keep(key, g)
+    if kept >= 32 then older, grids, kept = grids, {}, 0 end
+    grids[key], kept = g, kept + 1
+    return g
+end
 local function code(b) if b > 92 then return b - 36 end return b - 35 end
 function PCap.grid(cx, cy)
     local key = cx * 100 + cy
     local g = grids[key]
-    if g ~= nil then return g end
+    if g then return g end
+    if older[key] then return keep(key, older[key]) end
     local c = D.cells[key]
-    if not c then grids[key] = false; return false end
+    if not c then return false end
     g = {}
     local s, pal, n = c[1], c[2], 0
     for i = 1, #s, 2 do
         local id = pal[code(string.byte(s, i)) + 1]
         for _ = 0, code(string.byte(s, i + 1)) do n = n + 1; g[n] = id end
     end
-    grids[key] = g
-    return g
+    return keep(key, g)
 end
 
 -- is there land in this cell: the county, and what a map mod adds beyond its border
@@ -62,7 +68,7 @@ function PCap.useMaps(dirs)
             for key, c in pairs(m.cells) do put(D.cells, key, c or nil) end
         end
     end
-    grids = {}
+    grids, older, kept = {}, {}, 0
     PCap.rev = PCap.rev + 1
     if PCap.forgetMap then PCap.forgetMap() end
     return found

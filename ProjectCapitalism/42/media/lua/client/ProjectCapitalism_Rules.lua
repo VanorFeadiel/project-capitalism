@@ -1,6 +1,7 @@
 -- Project Capitalism: no taking things from land you don't own.
 -- Each of the game's "take" actions asks one more question before it is allowed.
 require "ProjectCapitalism_Core"
+require "ProjectCapitalism_Station"
 require "TimedActions/ISInventoryTransferAction"
 require "TimedActions/ISGrabItemAction"
 require "Vehicles/TimedActions/ISEnterVehicle"
@@ -25,7 +26,11 @@ local CHECKS = {
     ISInventoryTransferAction = function(a) return a.item == nil or PCap.takeAllowed(a.character, a.srcContainer, a.item) end,
     ISGrabItemAction = function(a) return a.item == nil or PCap.marked(a.item:getItem()) or PCap.squareAllowed(sq(a.item)) end,
     ISGrabCorpseAction = function(a) return a.corpseBody == nil or a.corpseBody:isPlayer() or PCap.squareAllowed(sq(a.corpseBody)) end,
-    ISMoveablesAction = function(a) return (a.mode ~= "pickup" and a.mode ~= "scrap") or (PCap.squareAllowed(a.square) and not (a.object and a.object:hasModData() and a.object:getModData().PCapCrate)) end,
+    ISMoveablesAction = function(a)
+        if a.mode ~= "place" and PCap.fixed(a.object) then return false, "IGUI_PC_Fixed" end
+        return (a.mode ~= "pickup" and a.mode ~= "scrap") or PCap.squareAllowed(a.square)
+    end,
+    ISDestroyStuffAction = function(a) return not PCap.fixed(a.item), "IGUI_PC_Fixed" end,
     ISTakeFuel = function(a) return PCap.squareAllowed(a.square) end,
     ISTakeGasolineFromVehicle = function(a) return PCap.vehicleAllowed(a.vehicle) end,
     ISTakeEngineParts = function(a) return PCap.vehicleAllowed(a.vehicle) end,
@@ -61,12 +66,26 @@ function PCap.installRules()
         if class and class.isValid then
             local before = class.isValid
             class.isValid = function(self, ...)
-                if PCap.on() and not check(self, ...) then return PCap.refuse(self.character) end
+                if PCap.on() then
+                    local ok, why = check(self, ...)
+                    if not ok then return PCap.refuse(self.character, why) end
+                end
                 return before(self, ...)
             end
         else
             print("ProjectCapitalism: action not found, not guarded: " .. name)
         end
+    end
+    -- the station's furniture and the crate: shown in red by the tools that pick up, turn, take apart and smash
+    for _, t in ipairs({ { ISMoveableSpriteProps, "canPickUpMoveableInternal", 3 }, { ISMoveableSpriteProps, "canRotateMoveableInternal", 2 }, { ISMoveableSpriteProps, "canScrapObjectInternal", 2 }, { ISDestroyCursor, "canDestroy", 1 } }) do
+        local class, name, n = t[1], t[2], t[3]
+        local before = class and class[name]
+        if before then
+            class[name] = function(self, ...)
+                if PCap.on() and PCap.fixed((select(n, ...))) then return false end
+                return before(self, ...)
+            end
+        else print("ProjectCapitalism: not found, not guarded: " .. name) end
     end
     -- a fishing rod is no action: refuse the cast, so that no line is out that could not be brought in
     local rod = Fishing and Fishing.FishingManager

@@ -1,7 +1,7 @@
 -- Engine test of Project Capitalism: real items, real containers, real player object and the game's real client classes; a pretend clock and screen.
 local w = getFileWriter("pcap_test.txt", true, false)
 local bad = 0
-local PARTS = { ["raven creek"] = "raven", ["world map"] = "map", ["crate"] = "flight", ["rappel"] = "flight", ["helicopter model"] = "flight", ["helicopter"] = "flight", ["storm"] = "flight", ["challenge"] = "flight", ["trading window"] = "flight", ["right-click menu"] = "flight" }
+local PARTS = { ["raven creek"] = "raven", ["station furniture"] = "flight", ["world map"] = "map", ["crate"] = "flight", ["rappel"] = "flight", ["helicopter model"] = "flight", ["helicopter"] = "flight", ["storm"] = "flight", ["challenge"] = "flight", ["trading window"] = "flight", ["right-click menu"] = "flight" }
 local ALSO = { ["map"] = true, ["every town can be reached"] = true, ["deeds"] = true, ["world map"] = true }      -- run once more with Raven Creek
 local function out(s) w:write(tostring(s) .. "\r\n") end
 local function check(name, ok, extra) if not ok then bad = bad + 1 end; out((ok and "PASS " or "FAIL ") .. name .. (extra and ("  " .. tostring(extra)) or "")) end
@@ -17,7 +17,7 @@ local gt = { getWorldAgeHours = function() return clock end, getMinutes = functi
 getGameTime = function() return gt end
 HaloTextHelper = { addGoodText = function(_, t) table.insert(said, "+" .. t) end, addBadText = function(_, t) table.insert(said, "-" .. t) end }
 local function last() return said[#said] end
-local function fresh() local s = ModData.getOrCreate("ProjectCapitalism"); for _, k in ipairs({ "owned", "balance", "earned", "spent", "version", "station", "heli", "nextCall", "crate" }) do s[k] = nil end; return PCap.state() end
+local function fresh() local s = ModData.getOrCreate("ProjectCapitalism"); for _, k in ipairs({ "owned", "balance", "earned", "spent", "version", "station", "heli", "nextCall", "crate", "desk", "oldDesks" }) do s[k] = nil end; return PCap.state() end
 local function set(name, v) getSandboxOptions():set("ProjectCapitalism." .. name, v); getSandboxOptions():toLua() end
 local function count(t) local n = 0; for _ in pairs(t) do n = n + 1 end return n end
 
@@ -25,7 +25,7 @@ local function count(t) local n = 0; for _ in pairs(t) do n = n + 1 end return n
 local function certificate() local it = instanceItem("Base.StockCertificate"); ItemCodeOnCreate.onCreateStockCertificate(it); return it end
 
 -- the game loads its server folder in single player too (before OnGameStart); this test does not, so it takes the one file it needs
-for _, n in ipairs({ "BuildingObjects/ISBuildingObject", "Traps/BuildingObjects/TrapBO" }) do local ok, e = pcall(reloadLuaFile, "C:/Program Files (x86)/Steam/steamapps/common/ProjectZomboid/media/lua/server/" .. n .. ".lua"); out("   loaded " .. n .. ": " .. tostring(ok) .. " " .. tostring(e)) end
+for _, n in ipairs({ "BuildingObjects/ISBuildingObject", "BuildingObjects/ISDestroyCursor", "Traps/BuildingObjects/TrapBO" }) do local ok, e = pcall(reloadLuaFile, "C:/Program Files (x86)/Steam/steamapps/common/ProjectZomboid/media/lua/server/" .. n .. ".lua"); out("   loaded " .. n .. ": " .. tostring(ok) .. " " .. tostring(e)) end
 for _, n in ipairs({ "TrapBO", "ISScything", "ISHarvestPlantAction", "ISCheckTrapAction", "ISRemoveTrapAction", "ISPlaceFishingNetAction", "ISCheckFishingNetAction", "Fishing" }) do if not _G[n] then out("FAIL not loaded: " .. n); bad = bad + 1 end end
 section("setup", function()
     cell = IsoCell.new(10, 10)
@@ -263,12 +263,12 @@ section("helicopter", function()
     local log = {}; local function note(n) return function(...) table.insert(log, n); return { n } end end
     local real = { getWorldMarkers, addSound, getCell }
     getWorldMarkers = function() return { addGridSquareMarker = note("ring"), removeGridSquareMarker = note("ring gone") } end; addSound = note("noise")
-    local wall; getCell = function() return { getGridSquare = function(_, x, y, z) return { getX = function() return x end, getY = function() return y end, getZ = function() return z end, getFloor = function() return true end, isOutside = function() return true end, isFree = function() return wall ~= x end, HasTree = function() return false end } end } end
+    local wall; getCell = function() return { getGridSquare = function(_, x, y, z) return { getX = function() return x end, getY = function() return y end, getZ = function() return z end, getFloor = function() return true end, isOutside = function() return true end, isFree = function() return wall ~= x end, HasTree = function() return false end, getObjects = function() return ArrayList.new() end } end } end; local move = PCap.Desk.move; PCap.Desk.move = function() end
     said = {}; PCap.callHelicopter(); for m = 1, 180 do clock = clock + 1 / 60; minute = m % 60; PCap.everyMinute() end
     local t = table.concat(log, ","); check("noise and ring, and all gone at the end", string.find(t, "^noise,ring") ~= nil and string.find(t, "ring gone$") ~= nil, t); check("messages", last() == "-The helicopter has left" and #said == 3, table.concat(said, " | "))
     local sq = getCell():getGridSquare(home[1] + 10, home[2], 0); check("the station can move", PCap.setStation(sq) and s.station[1] == home[1] + 10 and s.station[3] == 0); at(home[1] + 10, home[2], 0); check("and is found there", PCap.nearStation(me)); at(home[1] + 10, home[2], 5); check("but not from five floors up", not PCap.nearStation(me))
     wall = home[1] + 12; check("not beside a wall", not PCap.canLand(sq)); wall = nil; check("not on other land", not PCap.canLand(getCell():getGridSquare(away[1], away[2], 0)))
-    getWorldMarkers, addSound, getCell = real[1], real[2], real[3]
+    getWorldMarkers, addSound, getCell = real[1], real[2], real[3]; PCap.Desk.move = move
     local ok = pcall(function() return getWorldMarkers().addGridSquareMarker end); check("the game has the marker functions", ok and getWorldMarkers().addGridSquareMarker ~= nil and getWorldMarkers().removeGridSquareMarker ~= nil)
 end)
 
@@ -420,6 +420,47 @@ section("right-click menu", function()
     m = menu(); check("on its way", m[1].notAvailable and m[1].toolTip.description == "The helicopter is already on its way.", m[1].toolTip and m[1].toolTip.description); PCap.state().heli.phase = "landed"; m = menu(); check("trade is offered, the crate not yet", m[1].name == "Trade with the helicopter" and not m[1].notAvailable and m[2].notAvailable and m[3].notAvailable, m[2].name); H.putCrate(); m = menu(); check("then loading and selling", m[2].name == "Load what I carry" and not m[2].notAvailable and not m[3].notAvailable); me:getInventory():clear(); me:getInventory():AddItem("Base.Money"); m[2].fn(); m[3].fn(); check("and both work", PCap.state().balance == 5 and last() == "+Sold for $5", last())
 end)
 
+section("memory", function()
+    local function used() collectgarbage("collect"); collectgarbage("collect"); return collectgarbage("count") / 1024 end
+    local a, n, sum = used(), 0, 0; for key in pairs(D.cells) do local g = PCap.grid(math.floor(key / 100), key % 100); n = n + 1; sum = sum + #g end
+    local b = used(); check("looking at the whole county keeps little in memory", b - a < 25 and n > 1200 and sum == n * 4096, string.format("%d cells, %.1f MB", n, b - a))
+    local x, y = home[1], home[2]; local id = PCap.sectionAt(x, y); for c = 0, 40 do PCap.sectionAt(c * 256 + 10000, 7000) end; check("and a cell read again is the same", PCap.sectionAt(x, y) == id and id == PCap.MALL)
+end)
+
+section("station furniture", function()
+    for name, props in pairs(TILES) do local sp = getSprite(name); sp:setName(name); for k, v in pairs(props) do if k == "solidtrans" then sp:getProperties():set(IsoFlagType.solidtrans) else sp:getProperties():set(k, v) end end end
+    -- the game's own checks say yes to everything here, so that a refusal can only be ours
+    assert(not PCap.rulesOn); local yes = function() return true end; for _, n in ipairs({ "canPickUpMoveableInternal", "canRotateMoveableInternal", "canScrapObjectInternal" }) do assert(ISMoveableSpriteProps[n]); ISMoveableSpriteProps[n] = yes end; assert(ISDestroyCursor.canDestroy); ISDestroyCursor.canDestroy = yes; ISMoveablesAction.isValid = yes; ISDestroyStuffAction.isValid = yes
+    world(); PCap.installRules(); local s, K = fresh(), PCap.Desk; at(home[1], home[2]); said = {}
+    local function sq(dx, dy) return squares[(home[1] + dx) .. "," .. (home[2] + dy) .. "," .. home[3]] end
+    local function total() local n = 0; for _, q in pairs(squares) do n = n + #K.pieces(q) end return n end
+    check("the landing spot is free before", PCap.canLand(sq(0, 0))); K.sync(); local list = K.pieces(sq(-3, -3)); check("a table and a radio in the far corner", #list == 2 and total() == 2 and list[1]:getSprite():getName() == K.TABLE and list[2]:getSprite():getName() == K.RADIO and list[2]:getRenderYOffset() == K.LOWER)
+    local a, b = TILES[K.TABLE], TILES[K.RADIO]; check("the heights of both tiles fit", tonumber(a.Surface) - tonumber(b.Surface) == K.LOWER and a.IsTable and b.IsTableTop and a.Facing == b.Facing, a.Surface .. " / " .. b.Surface)
+    check("nothing to loot, no working radio, nothing for zombies to break", list[1]:getContainer() == nil and list[2]:getContainer() == nil and not instanceof(list[2], "IsoRadio") and not instanceof(list[1], "IsoThumpable")); K.sync(); check("only once", total() == 2)
+    check("the crate's square and the eight around it stay free", (function() for x = -1, 1 do for y = -1, 1 do if not sq(x, y):isFree(false) then return false end end end return true end)()); check("you cannot walk through the table", not sq(-3, -3):isFree(false))
+    -- hands off
+    local why; local was = PCap.refuse; PCap.refuse = function(_, key) why = key; return false end; local q = sq(-3, -3)
+    for _, o in ipairs(list) do
+        for _, mode in ipairs({ "pickup", "scrap", "rotate", "repair" }) do why = nil; local ok = ISMoveablesAction.isValid(setmetatable({ character = me, mode = mode, square = q, object = o }, { __index = ISMoveablesAction })); check(mode .. " refused: " .. o:getSprite():getName(), not ok and why == "IGUI_PC_Fixed", why) end
+        why = nil; check("sledgehammer refused", not ISDestroyStuffAction.isValid(setmetatable({ character = me, item = o }, { __index = ISDestroyStuffAction })) and why == "IGUI_PC_Fixed")
+        local props = ISMoveableSpriteProps.fromObject(o); check("the tools show it in red", not props:canPickUpMoveableInternal(me, q, o, false) and not props:canRotateMoveableInternal(q, o) and not props:canScrapObjectInternal({}, o) and not ISDestroyCursor.canDestroy({ player = 0 }, o))
+    end
+    local other = IsoObject.new(cell, sq(2, 2), K.TABLE); sq(2, 2):AddTileObject(other); local props = ISMoveableSpriteProps.fromObject(other)
+    check("a table of your own can still be picked up, turned, taken apart and smashed", props:canPickUpMoveableInternal(me, sq(2, 2), other, false) and props:canRotateMoveableInternal(sq(2, 2), other) and props:canScrapObjectInternal({}, other) and ISDestroyCursor.canDestroy({ player = 0 }, other) and ISDestroyStuffAction.isValid(setmetatable({ character = me, item = other }, { __index = ISDestroyStuffAction })) and ISMoveablesAction.isValid(setmetatable({ character = me, mode = "rotate", square = sq(2, 2), object = other }, { __index = ISMoveablesAction }))); H.remove(sq(2, 2), other); sq(2, 2):RecalcAllWithNeighbours(true); PCap.refuse = was
+    -- destroyed after all, by fire or by another mod
+    H.remove(q, list[1]); K.sync(); check("comes back whole when something destroyed it", #K.pieces(q) == 2 and total() == 2)
+    -- moving the station
+    check("its own furniture does not stand in the way of a move", PCap.canLand(sq(0, 0))); check("moved on the same spot", PCap.setStation(sq(0, 0)) and total() == 2 and #s.oldDesks == 0)
+    local all = squares; local keepX = home[1]; for x = 7, 13 do for y = -3, 3 do local n = IsoGridSquare.new(cell, nil, home[1] + x, home[2] + y, home[3]); n:addFloor("floors_exterior_street_01_17"); squares[(home[1] + x) .. "," .. (home[2] + y) .. "," .. home[3]] = n end end
+    check("moved ten tiles away: the furniture goes along", PCap.setStation(sq(10, 0)) and #K.pieces(sq(7, -3)) == 2 and #K.pieces(q) == 0 and total() == 2)
+    local away = sq(7, -3); local key = (home[1] + 7) .. "," .. (home[2] - 3) .. "," .. home[3]; squares[key] = nil; check("moved back while the old place is out of range", PCap.setStation(sq(0, 0)) and #K.pieces(q) == 2 and #K.pieces(away) == 2 and #s.oldDesks == 1); squares[key] = away; K.sync(); check("the old one goes as soon as you come near", #K.pieces(away) == 0 and #s.oldDesks == 0 and total() == 2)
+    -- other starts
+    K.clear(q); s.desk = nil; local tree = IsoObject.new(cell, q, "furniture_tables_high_01_5"); q:AddTileObject(tree); q:RecalcAllWithNeighbours(true); K.sync(); check("corner taken: the next one", #K.pieces(sq(3, -3)) == 2); K.clear(sq(3, -3)); H.remove(q, tree); q:RecalcAllWithNeighbours(true)
+    s.desk = nil; at(home[1] - 3, home[2] - 3); K.sync(); check("never on top of you", #K.pieces(q) == 0 and total() == 2); at(home[1], home[2]); for _, x in pairs(squares) do K.clear(x) end; s.desk = nil
+    squares = {}; K.sync(); check("station out of range: nothing happens", s.desk == nil); set("Enabled", false); world(); K.sync(); check("mod off: none", total() == 0); set("Enabled", true)
+    H.frames, H.framesMs, H.slowest = 100, 2000, 45; local line; local pr, gc = print, getCell; print = function(x) line = x end; getCell = function() return { getZombieList = function() return ArrayList.new() end } end; PCap.logSpeed("test"); print, getCell = pr, gc; check("the log line", string.find(line, "test: 50 frames a second, slowest 45 ms, 0 zombies near, %d+ MB") ~= nil and H.frames == 0, line)
+    fresh(); getCell = realCell
+end)
 section("world map", function()
     local s = fresh(); s.balance = 3000; PCap.own(s, 2)
     local polys, texts = 0, {}
